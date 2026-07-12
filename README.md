@@ -7,9 +7,9 @@ Linear's UI is great for working issues; it is not great at answering manager qu
 ```
 $ lin_leaderboard
 Completion leaderboard since 2026-07-05:
- 1.   35  anwar
- 2.   15  kirubel
- 3.   13  yoseph
+ 1.   35  johndoe
+ 2.   15  janedoe
+ 3.   13  alexsmith
 
 $ lin_flow_week
 Since 2026-07-05:  created=149  completed=129  net=20
