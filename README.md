@@ -22,7 +22,7 @@ Built on the excellent [`schpet/linear-cli`](https://github.com/schpet/linear-cl
 ## Quick start
 
 ```bash
-git clone https://github.com/YOUR_ORG/linear-insights.git
+git clone https://github.com/Amh-42/linear-insights.git
 cd linear-insights
 source linear-insights.sh
 lin_setup        # installs the linear CLI, logs you in, asks for your defaults
