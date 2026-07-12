@@ -31,7 +31,16 @@ Key flags: `--assignee <username>`, `--all-teams`, `--all-states`, `--project "<
 
 ## 2 · Export YOUR tasks into one document
 
-This is the quick, personal version. It lists all your issues across every team and dumps each one's full detail (description + comments) into a single Markdown file.
+The one-command way (from the toolkit):
+
+```bash
+lin_export_tasks               # every issue assigned to $LIN_USERNAME -> <user>_tasks.md
+lin_export_tasks alice out.md  # someone else, custom output path
+```
+
+If you'd rather do it by hand (or tweak the filters), here is what that command
+does. It lists all your issues across every team and dumps each one's full
+detail (description + comments) into a single Markdown file.
 
 ```bash
 # 1. Pick a working folder

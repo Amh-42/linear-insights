@@ -106,20 +106,39 @@ example output are in **[docs/SMART_QUERIES.md](docs/SMART_QUERIES.md)**.
 | `lin_throughput [N=56]` | Weekly completion trend |
 | `lin_backlog_aging` | Backlog size + age per team |
 | `lin_search "<term>"` | Full-text search everywhere |
+| `lin_digest [N]` | Combined weekly digest (flow, leaderboard, teams, risk) |
+| `lin_export <md\|pdf> <report> [args]` | Export **any** report above to a file |
+| `lin_export_tasks [user]` | All of a user's issues, full detail → Markdown |
 | `lin_pdf <file.md>` | Markdown → clean A4 PDF |
 
-Combine reports into a weekly digest to paste into Slack:
+## Exporting reports
+
+Every report can be exported to Markdown or PDF with one command — no flags to
+remember per report, `lin_export` wraps them all:
 
 ```bash
-{ echo "# Weekly digest"; lin_flow_week; echo; lin_leaderboard; echo; \
-  lin_team_completed_week; echo; lin_stale_wip; echo; lin_priority_risk; } > weekly_digest.txt
+lin_export md leaderboard          # -> linear_leaderboard_2026-07-12.md
+lin_export pdf leaderboard 30      # last 30 days, straight to PDF
+lin_export pdf summary             # workspace dashboard as a PDF
+lin_export pdf digest              # the whole weekly digest, ready to share
 ```
+
+Report args pass straight through (`lin_export pdf leaderboard 30` ≡
+`lin_leaderboard 30`). For PDF, the intermediate Markdown is a temp file and is
+deleted once the PDF is ready. `lin_digest` on its own prints the combined
+weekly read (flow, leaderboard, team rollup, stale WIP, priority risk) to the
+terminal — handy for pasting into Slack.
 
 ## Exporting issues to documents
 
-**[docs/EXPORT_GUIDE.md](docs/EXPORT_GUIDE.md)** shows how to export your
-issues — or the entire workspace, one Markdown document per person — with full
-descriptions and comments.
+```bash
+lin_export_tasks               # every issue assigned to $LIN_USERNAME -> <user>_tasks.md
+lin_export_tasks alice         # someone else
+lin_pdf alice_tasks.md         # optional PDF
+```
+
+For the full-workspace version — one document per person with summaries and
+indexes — see **[docs/EXPORT_GUIDE.md](docs/EXPORT_GUIDE.md)**.
 
 ## Markdown → PDF
 

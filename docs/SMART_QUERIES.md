@@ -244,11 +244,22 @@ lin_search "auth"
 ```bash
 lin_active_week ; echo ; lin_leaderboard
 ```
-Combine any reports this way. For a full weekly digest to paste into Slack:
+Combine any reports this way, or use the built-in digest:
 ```bash
-{ echo "# Weekly digest"; lin_flow_week; echo; lin_leaderboard; echo; lin_team_completed_week; echo; lin_stale_wip; echo; lin_priority_risk; } > weekly_digest.txt
+lin_digest                 # flow + leaderboard + team rollup + stale WIP + priority risk
+lin_export pdf digest      # same thing as a shareable PDF
 ```
-Turn it into a PDF: `lin_pdf weekly_digest.txt` works on any Markdown-ish text file.
+
+## Exporting any report
+
+Every command above can be written to a file with `lin_export` — the report
+name is just the command without the `lin_` prefix, and its args pass through:
+
+```bash
+lin_export md leaderboard          # -> linear_leaderboard_<date>.md
+lin_export pdf leaderboard 30      # last 30 days, straight to PDF
+lin_export pdf team_scorecard
+```
 
 ---
 
@@ -280,6 +291,9 @@ Turn it into a PDF: `lin_pdf weekly_digest.txt` works on any Markdown-ish text f
 | `lin_throughput [N=56]` | Weekly completion trend |
 | `lin_backlog_aging` | Backlog size + age per team |
 | `lin_search "<term>"` | Full-text search everywhere |
+| `lin_digest [N]` | Combined weekly digest |
+| `lin_export <md\|pdf> <report> [args]` | Any report → file |
+| `lin_export_tasks [user]` | All of a user's issues → Markdown |
 | `lin_pdf <file.md>` | Markdown → clean A4 PDF |
 
 Run `lin_help` any time to print this list in the terminal.

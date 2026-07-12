@@ -474,6 +474,84 @@ lin_my_week() {                # your week:  lin_my_week [username] [days]
 
 # ---- 6. Export ---------------------------------------------------------------
 
+lin_digest() {                 # combined weekly digest (flow, leaderboard, teams, risk)
+  local n="${1:-$LIN_DEFAULT_DAYS}"
+  lin_flow_week "$n"; echo
+  lin_leaderboard "$n"; echo
+  lin_team_completed_week "$n"; echo
+  lin_stale_wip; echo
+  lin_priority_risk
+}
+
+lin_export() {                 # export any report:  lin_export <md|pdf> <report> [args]
+  local fmt="$1"
+  case "$fmt" in
+    md|pdf) shift ;;
+    *) echo "usage: lin_export <md|pdf> <report> [args]     e.g. lin_export pdf leaderboard 30"
+       echo "reports: any lin_* command name without the prefix (leaderboard, summary, digest, ...)"
+       return 1 ;;
+  esac
+  local report="${1#lin_}"; shift
+  if ! command -v "lin_$report" >/dev/null 2>&1; then
+    echo "unknown report '$report' — run lin_help for the list" >&2; return 1
+  fi
+  local base="linear_${report}$(date +_%F)"
+  local md="$base.md" tmpbase=""
+  # For PDF the markdown is only an intermediate — build it in a temp file so it
+  # never clobbers a real .md export with the same name.
+  if [ "$fmt" = "pdf" ]; then
+    tmpbase="$(mktemp -t lin_export)" || return 1
+    md="$tmpbase.md"
+  fi
+  {
+    echo "# Linear report — ${report//_/ }"
+    echo
+    echo "*Generated $(date +%F) by linear-insights${1:+ (args: $*)}.*"
+    echo
+    echo '```'
+    "lin_$report" "$@"
+    echo '```'
+  } > "$md" || { rm -f "$md" "$tmpbase"; return 1; }
+  if [ "$fmt" = "pdf" ]; then
+    local rc=0
+    python3 "$LIN_INSIGHTS_DIR/md2pdf.py" "$md" --out "$base.pdf" || rc=1
+    rm -f "$md" "$tmpbase"
+    return $rc
+  fi
+  echo "  -> $md"
+}
+
+lin_export_tasks() {           # every issue for a user, full detail, one md:  lin_export_tasks [user] [out.md]
+  local u="${1:-$LIN_USERNAME}"
+  [ -z "$u" ] && { echo "usage: lin_export_tasks <username> [out.md]  (or set LIN_USERNAME via lin_setup)"; return 1; }
+  _require_linear || return 1
+  local out="${2:-${u}_tasks.md}"
+  local ids
+  ids=$(linear issue query --assignee "$u" --all-teams --all-states --limit 0 --json --no-pager \
+    | python3 -c "import sys,json; [print(n['identifier']) for n in json.load(sys.stdin)['nodes']]") || return 1
+  [ -z "$ids" ] && { echo "no issues found for @$u"; return 1; }
+  local total; total=$(printf '%s\n' "$ids" | wc -l | tr -d ' ')
+  echo "Exporting $total issues for @$u ..."
+  {
+    echo "# $u — Linear Task Export"
+    echo
+    echo "*Every Linear issue assigned to @$u — full descriptions and comments. Generated $(date +%F).*"
+  } > "$out"
+  local i=0 id
+  while read -r id; do
+    [ -z "$id" ] && continue
+    i=$((i+1))
+    printf '\r  %d/%d %s   ' "$i" "$total" "$id"
+    printf '\n\n---\n\n' >> "$out"
+    linear issue view "$id" --no-pager >> "$out" 2>/dev/null
+  done <<EOF
+$ids
+EOF
+  printf '\r'
+  echo "  -> $out  ($total issues)"
+  echo "Tip: lin_pdf $out"
+}
+
 lin_pdf() {                    # markdown -> PDF via md2pdf.py:  lin_pdf report.md
   [ -z "$1" ] && { echo "usage: lin_pdf <file.md> [md2pdf.py options]"; return 1; }
   python3 "$LIN_INSIGHTS_DIR/md2pdf.py" "$@"
@@ -511,7 +589,11 @@ Linear insights — available commands (most take an optional N = days):
              lin_backlog_aging        backlog size + age per team
              lin_search "<term>"      full-text search everywhere
              lin_my_week [user] [N]   one person's week (completed + active)
-  EXPORT     lin_pdf <file.md>        markdown -> clean A4 PDF
+  EXPORT     lin_export <md|pdf> <report> [args]   any report above -> file
+                                      e.g. lin_export pdf leaderboard 30
+             lin_digest [N]           combined weekly digest (pipe or export it)
+             lin_export_tasks [user]  all of a user's issues, full detail -> md
+             lin_pdf <file.md>        markdown -> clean A4 PDF
 EOF
 }
 
