@@ -1,6 +1,26 @@
-# Linear Insights
+<div align="center">
 
-*25+ ready-to-run Linear reports for product managers, GMs and CTOs: activity, leaderboards, team scorecards, risk flags, and workspace dashboards. Each one is a single shell command.*
+<img src=".github/banner.svg" alt="Linear Insights: manager reports from your terminal" width="100%">
+
+<h3>25+ ready-to-run Linear reports for product managers, GMs and CTOs, each a single shell command.</h3>
+
+<p>
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#commands">Commands</a> ·
+  <a href="#exporting-reports">Export</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
+
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5E6AD2?style=flat-square" alt="license: MIT"></a>
+  <img src="https://img.shields.io/badge/shell-bash_or_zsh-4EAA25?style=flat-square" alt="shell: bash or zsh">
+  <img src="https://img.shields.io/badge/python-3-3776AB?style=flat-square" alt="python: 3">
+  <img src="https://img.shields.io/badge/platform-macOS_%7C_Linux-111827?style=flat-square" alt="platform: macOS | Linux">
+</p>
+
+</div>
+
+---
 
 Linear's UI is great for working issues; it is not great at answering manager questions like "who shipped what this week?", "which high-priority items are stuck?", or "is the backlog growing faster than we close it?". This toolkit answers those in one command each, straight from your terminal.
 
@@ -17,7 +37,6 @@ Since 2026-07-05:  created=149  completed=129  net=20
 
 Built on the excellent [`schpet/linear-cli`](https://github.com/schpet/linear-cli) plus a bit of `python3` aggregation. No servers, no API glue code, no dependencies beyond those two.
 
----
 
 ## Quick start
 
@@ -32,14 +51,14 @@ lin_summary      # your first report
 
 `lin_setup` walks you through everything interactively:
 
-1. **Install** — installs `schpet/tap/linear` via Homebrew if missing.
-2. **Authenticate** — runs `lin_auth login`. You paste a personal API key from
+1. **Install**: installs `schpet/tap/linear` via Homebrew if missing.
+2. **Authenticate**: runs `lin_auth login`. You paste a personal API key from
    [linear.app/settings/account/security](https://linear.app/settings/account/security)
-   (you must be a workspace member — guests can't create keys).
-3. **Your defaults** — asks for your default team key, your Linear username,
+   (you must be a workspace member; guests can't create keys).
+3. **Your defaults**: asks for your default team key, your Linear username,
    the default report window, and the PDF brand line, and saves them to
    `~/.config/linear-insights/config`.
-4. **Linear CLI config** — offers to write `~/.config/linear/linear.toml`
+4. **Linear CLI config**: offers to write `~/.config/linear/linear.toml`
    (`team_id` + `issue_sort`), which the CLI itself needs to avoid
    "Could not determine team key" / "Sort must be provided" errors.
 
@@ -65,11 +84,11 @@ set as an environment variable (env wins over the file):
 
 | Variable | What it does | Default |
 |---|---|---|
-| `LIN_DEFAULT_TEAM` | Team key used by `lin_cycle_progress` when no arg given | — |
-| `LIN_USERNAME` | Default user for `lin_person` / `lin_my_week` | — |
+| `LIN_DEFAULT_TEAM` | Team key used by `lin_cycle_progress` when no arg given | none |
+| `LIN_USERNAME` | Default user for `lin_person` / `lin_my_week` | none |
 | `LIN_DEFAULT_DAYS` | Default window (days) for the weekly reports | `7` |
 | `LIN_PDF_BRAND` | Brand line on PDF covers from `lin_pdf` / `md2pdf.py` | `Linear Insights` |
-| `LINEAR_API_KEY` | Used by the linear CLI itself; alternative to `lin_auth login` (handy in CI) | — |
+| `LINEAR_API_KEY` | Used by the linear CLI itself; alternative to `lin_auth login` (handy in CI) | none |
 | `CHROME_PATH` | Explicit Chrome/Chromium binary for PDF export | auto-detected |
 
 ## Commands
@@ -113,8 +132,8 @@ example output are in **[docs/SMART_QUERIES.md](docs/SMART_QUERIES.md)**.
 
 ## Exporting reports
 
-Every report can be exported to Markdown or PDF with one command — no flags to
-remember per report, `lin_export` wraps them all:
+Every report can be exported to Markdown or PDF with one command. No flags to
+remember per report. `lin_export` wraps them all:
 
 ```bash
 lin_export md leaderboard          # -> linear_leaderboard_2026-07-12.md
@@ -127,7 +146,7 @@ Report args pass straight through (`lin_export pdf leaderboard 30` ≡
 `lin_leaderboard 30`). For PDF, the intermediate Markdown is a temp file and is
 deleted once the PDF is ready. `lin_digest` on its own prints the combined
 weekly read (flow, leaderboard, team rollup, stale WIP, priority risk) to the
-terminal — handy for pasting into Slack.
+terminal, which is handy for pasting into Slack.
 
 ## Exporting issues to documents
 
@@ -137,13 +156,13 @@ lin_export_tasks alice         # someone else
 lin_pdf alice_tasks.md         # optional PDF
 ```
 
-For the full-workspace version — one document per person with summaries and
-indexes — see **[docs/EXPORT_GUIDE.md](docs/EXPORT_GUIDE.md)**.
+For the full-workspace version (one document per person with summaries and
+indexes), see **[docs/EXPORT_GUIDE.md](docs/EXPORT_GUIDE.md)**.
 
 ## Markdown → PDF
 
-`md2pdf.py` turns any Markdown file into a clean A4 PDF with a cover page —
-no Python packages needed, just headless Chrome. The intermediate HTML is
+`md2pdf.py` turns any Markdown file into a clean A4 PDF with a cover page.
+No Python packages needed, just headless Chrome. The intermediate HTML is
 created in a temp file and deleted automatically once the PDF is ready.
 
 ```bash
@@ -164,7 +183,7 @@ top become cover metadata.
 - Linear's CLI filters by `--created-after` and `--updated-after`. There is no
   "completed-after" filter, so **"completed this week"** = issues currently in
   a completed state that were **updated** in the window. Completing an issue
-  updates it, so this is an accurate proxy — but an old Done issue re-touched
+  updates it, so this is an accurate proxy. An old Done issue re-touched
   this week can slip in. Treat completion counts as "very close", not audited
   to the minute.
 
@@ -181,4 +200,6 @@ top become cover metadata.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+[MIT](LICENSE) © Anwar Misbah
+
+<div align="center"><br><sub>Ask · Run · Report</sub></div>
